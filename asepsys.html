@@ -1,0 +1,422 @@
+<!doctype html>
+<!--
+  AsepSys — Asepsis Protocol Optimizer
+  Copyright (C) 2026 Ideatrino
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+  GNU Affero General Public License for more details.
+
+  You should have received a copy of the GNU Affero General Public License
+  along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+  Commercial licensing available — ideatrino@proton.me
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AsepSys — Asepsis Protocol Optimizer</title>
+<style>
+  :root{
+    --ground:#F2F5F4; --surface:#FFFFFF; --ink:#15201E; --muted:#5C6B68;
+    --teal:#0F8A6A; --teal-soft:#E3F1EC; --amber:#C9791A; --amber-soft:#F7ECDB;
+    --red:#C0392B; --red-soft:#F7E4E1; --line:rgba(21,32,30,.12); --line2:rgba(21,32,30,.22);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Roboto Mono",monospace;
+    --sans:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.55;
+    -webkit-font-smoothing:antialiased;font-size:15px}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 64px}
+  header.top{margin:8px 0 26px}
+  .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .brand h1{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:0}
+  .brand .v{font-family:var(--mono);font-size:12px;color:var(--teal);background:var(--teal-soft);
+    padding:2px 8px;border-radius:999px}
+  .tagline{color:var(--muted);margin:6px 0 0;font-size:14px;max-width:60ch}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:16px 0}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);display:flex;align-items:center;gap:10px;margin:0 0 14px}
+  .eyebrow b{color:var(--teal);font-weight:600}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  @media(max-width:640px){.g2,.g3{grid-template-columns:1fr}}
+  label.field{display:block;font-size:13px;color:var(--muted);margin:0 0 5px}
+  select,input[type=number],input[type=text]{width:100%;font-family:var(--sans);font-size:15px;color:var(--ink);
+    background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:9px 11px;appearance:none}
+  select:focus,input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+  .checks{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+  @media(max-width:640px){.checks{grid-template-columns:1fr}}
+  .chk{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;
+    padding:9px 11px;cursor:pointer;background:var(--surface)}
+  .chk:hover{border-color:var(--line2)}
+  .chk input{margin-top:3px;accent-color:var(--teal);width:16px;height:16px;flex:0 0 auto}
+  .chk .nm{font-size:13.5px}
+  .chk .sub{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  button{font-family:var(--sans);font-size:14px;font-weight:500;border-radius:8px;cursor:pointer;padding:10px 16px;border:1px solid transparent}
+  .primary{background:var(--teal);color:#fff}
+  .primary:hover{background:#0c785c}
+  .ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+  .ghost:hover{background:#eef2f1}
+  .readout{font-family:var(--mono)}
+  .reco{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}
+  @media(max-width:640px){.reco{grid-template-columns:1fr}}
+  .bignum{font-family:var(--mono);font-size:34px;font-weight:600;letter-spacing:-.02em;color:var(--teal);line-height:1.05}
+  .bignum small{font-size:15px;color:var(--muted);font-weight:400}
+  .method-name{font-size:16px;font-weight:500;margin:2px 0 2px}
+  .mnote{font-size:13px;color:var(--muted);margin:6px 0 0}
+  .pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:999px;margin:0 6px 6px 0}
+  .pill.ok{background:var(--teal-soft);color:#0a5e48}
+  .pill.warn{background:var(--amber-soft);color:#8a520f}
+  .pill.bad{background:var(--red-soft);color:#8e261b}
+  /* log ladder */
+  .ladder{border-left:2px solid var(--line2);padding:2px 0 2px 0;margin:4px 0}
+  .rung{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted);height:20px}
+  .rung .tick{width:14px;height:0;border-top:2px solid var(--line2)}
+  .rung.floor .tick{border-color:var(--teal);width:22px}
+  .rung.floor{color:var(--teal);font-weight:600}
+  .rung.start{color:var(--ink)}
+  table.assum{width:100%;border-collapse:collapse;font-size:12.5px;font-family:var(--mono)}
+  table.assum th,table.assum td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  table.assum th{color:var(--muted);font-weight:500}
+  details{margin-top:12px}
+  details>summary{cursor:pointer;font-size:13px;color:var(--teal);font-weight:500}
+  .barbar{height:14px;border-radius:4px;background:var(--red-soft);overflow:hidden;border:1px solid var(--line)}
+  .barbar>span{display:block;height:100%;background:var(--teal)}
+  .stepline{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+  .stepline:last-child{border-bottom:0}
+  .stepline input{margin-top:3px;width:18px;height:18px;accent-color:var(--teal);flex:0 0 auto}
+  .stepline .body{flex:1}
+  .stepline .ts{font-family:var(--mono);font-size:11.5px;color:var(--teal);min-width:84px;text-align:right}
+  .step-done .txt{color:var(--muted);text-decoration:line-through}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .safety{background:var(--amber-soft);border:1px solid #e9cfa3;border-radius:10px;padding:14px 16px;font-size:12.5px;color:#7a4a0c}
+  .safety b{color:#5e390a}
+  .empty{color:var(--muted);font-size:13.5px;font-family:var(--mono)}
+  .kv{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .kv b{color:var(--ink);font-weight:600}
+  footer{color:var(--muted);font-size:12px;margin-top:26px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1 id="appName">AsepSys</h1><span class="v">protocol optimizer · v0.1</span>
+    </div>
+    <p class="tagline">Sizes the minimum-sufficient kill dose for your specific item, picks the most selective method so you damage it least, builds the cheapest independent barrier stack that meets your risk target, then closes the loop with a timestamped verification log. Rename it on line <code>id="appName"</code>.</p>
+  </header>
+
+  <!-- 01 DEFINE -->
+  <section class="panel">
+    <p class="eyebrow"><b>01</b> Define the job</p>
+    <div class="grid g3">
+      <div>
+        <label class="field" for="substrate">What are you treating?</label>
+        <select id="substrate">
+          <option value="instruments">Heat-tolerant solid items (metal / glass)</option>
+          <option value="liquids_heat_ok">Heat-tolerant liquid</option>
+          <option value="liquids_heat_sensitive">Heat-sensitive liquid</option>
+          <option value="surfaces">Hard surface / work zone</option>
+          <option value="skin">Skin / hands</option>
+          <option value="air">Air / enclosed space</option>
+          <option value="fabrics">Fabric / drape</option>
+        </select>
+      </div>
+      <div>
+        <label class="field" for="bioburden">Starting contamination (bioburden N₀)</label>
+        <select id="bioburden">
+          <option value="100">Visibly clean — ~10² CFU</option>
+          <option value="10000" selected>Typical / handled — ~10⁴ CFU</option>
+          <option value="1000000">Soiled / heavy — ~10⁶ CFU</option>
+        </select>
+      </div>
+      <div>
+        <label class="field" for="target">Goal</label>
+        <select id="target">
+          <option value="sanitize">Sanitize — 3-log (99.9%)</option>
+          <option value="disinfect">Disinfect — 6-log</option>
+          <option value="sterilize" selected>Sterilize — to SAL 10⁻⁶</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 METHODS -->
+  <section class="panel">
+    <p class="eyebrow"><b>02</b> What do you have on hand?</p>
+    <div class="checks" id="methodChecks"></div>
+    <p class="hint">Tick the methods you actually have access to. The optimizer recommends the gentlest one that still meets your goal (highest selectivity), so you damage the item as little as possible.</p>
+  </section>
+
+  <!-- 03 RECOMMENDATION -->
+  <section class="panel">
+    <p class="eyebrow"><b>03</b> Optimized method</p>
+    <div id="recoOut"><p class="empty">Pick a goal and at least one method above…</p></div>
+    <details>
+      <summary>Show the assumptions (edit these in the code to fit your own indicators)</summary>
+      <table class="assum">
+        <thead><tr><th>Method</th><th>Model</th><th>Default</th><th>Sporicidal</th><th>Material impact</th></tr></thead>
+        <tbody id="assumBody"></tbody>
+      </table>
+      <p class="hint">Defaults are illustrative reference values for a resistant organism. Real D-values depend on your organism, soil load, and conditions — confirm every cycle with a chemical or biological indicator before you trust it.</p>
+    </details>
+  </section>
+
+  <!-- 04 BARRIERS -->
+  <section class="panel">
+    <p class="eyebrow"><b>04</b> Barrier stack (aseptic technique)</p>
+    <p class="hint" style="margin-top:0">Independent barriers multiply: contamination only gets through if every one fails. Tick what's available; the optimizer adds them cheapest-effective-first and stops once your risk target is met.</p>
+    <div class="checks" id="barrierChecks"></div>
+    <div id="barrierOut" style="margin-top:16px"></div>
+  </section>
+
+  <!-- 05 PROTOCOL + LOG -->
+  <section class="panel">
+    <p class="eyebrow"><b>05</b> Run sheet &amp; verification log</p>
+    <div id="protocolOut"><p class="empty">Your generated, item-specific protocol appears here.</p></div>
+    <div class="btnrow" style="margin-top:16px">
+      <button class="primary" id="genBtn">Generate protocol</button>
+      <button class="ghost" id="resetBtn">New cycle</button>
+      <button class="ghost" id="exportTxt">Export run sheet (.txt)</button>
+      <button class="ghost" id="exportJson">Export cycle log (.json)</button>
+    </div>
+  </section>
+
+  <div class="safety">
+    <b>Read before you rely on this.</b> Built for objects, surfaces, lab/hobby and household contexts. It is <b>not</b> a substitute for validated, regulated sterilization of anything that enters the body — surgical, implant, or injectable use needs certified equipment and formal validation. Method hazards: pressure cookers (steam &amp; pressure burns — vent and cool before opening); UV-C (damages eyes/skin in seconds — never expose people, enclose the field); bleach (corrosive, and <b>never</b> mix with ammonia or acids). Always confirm a cycle worked with a chemical or biological indicator — the math sizes the dose, the indicator proves it.
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+// gentle = material-friendliness 1..5 (5 = essentially no impact on a suitable substrate)
+const METHODS = [
+  {id:'moist', name:'Moist heat — pressure cooker / autoclave (121 °C)', model:'time', D:1.5, unit:'min', sporicidal:true, gentle:4, cost:1,
+   substrates:['instruments','glassware','liquids_heat_ok','fabrics'],
+   hazard:'Steam and pressure burns — vent and cool fully before opening.',
+   note:'The most reliable low-cost sterilizer for heat-tolerant items.'},
+  {id:'dryheat', name:'Dry heat — oven (160 °C)', model:'time', D:8, unit:'min', sporicidal:true, gentle:3, cost:1,
+   substrates:['instruments','glassware','oils'],
+   hazard:'High temperatures; fire risk near flammables.',
+   note:'Slow, but reaches moisture-blocked or oily items steam cannot penetrate.'},
+  {id:'filter', name:'0.2 µm sterilizing filtration', model:'fixedLRV', LRV:7, unit:'log', sporicidal:true, gentle:5, cost:2,
+   substrates:['liquids_heat_ok','liquids_heat_sensitive','air'],
+   hazard:'A torn membrane fails silently — check integrity.',
+   note:'Removes organisms by exclusion, not heat — the gentlest route for heat-sensitive fluids and air.'},
+  {id:'uvc', name:'UV-C (254 nm) surface irradiation', model:'dose', perLog:6, unit:'mJ/cm²', sporicidal:false, gentle:4, cost:1,
+   substrates:['surfaces','instruments','air'],
+   hazard:'UV-C damages eyes and skin in seconds — never expose people; enclose the field.',
+   note:'Line-of-sight only; shadowed areas are untreated. Great for heat-sensitive surfaces, not reliably sporicidal.'},
+  {id:'alcohol', name:'70% isopropyl / ethanol', model:'time', D:0.5, unit:'min', sporicidal:false, gentle:4, cost:1,
+   substrates:['surfaces','instruments','skin'],
+   hazard:'Flammable — ventilate.',
+   note:'Fast kill of vegetative bacteria and enveloped viruses. Not sporicidal — disinfection only.'},
+  {id:'bleach', name:'Sodium hypochlorite (~0.5%, 5000 ppm)', model:'time', D:2, unit:'min', sporicidal:true, gentle:2, cost:1,
+   substrates:['surfaces'],
+   hazard:'Corrosive. NEVER mix with ammonia or acids — releases toxic gas.',
+   note:'Sporicidal with contact time, but corrodes metals and degrades materials — harsh on materials.'},
+  {id:'h2o2', name:'Hydrogen peroxide (6%)', model:'time', D:2.5, unit:'min', sporicidal:true, gentle:3, cost:2,
+   substrates:['surfaces','instruments'],
+   hazard:'Oxidizer; skin and eye irritant.',
+   note:'Sporicidal at higher strength and gentler on materials than bleach.'}
+];
+const IMPACT = {5:'no material impact',4:'gentle',3:'moderate',2:'harsh',1:'very harsh'};
+
+const BARRIERS = [
+  {id:'hands',  name:'Hand antisepsis',                p:0.10, cost:1},
+  {id:'gloves', name:'Sterile gloves',                 p:0.05, cost:1},
+  {id:'zone',   name:'Disinfected work zone',          p:0.10, cost:1},
+  {id:'field',  name:'Defined sterile field / drape',  p:0.10, cost:2},
+  {id:'notouch',name:'No-touch technique + dedicated tools', p:0.05, cost:2},
+  {id:'air',    name:'Still-air / HEPA enclosure',     p:0.20, cost:3},
+  {id:'cover',  name:'Mask + hair cover',              p:0.30, cost:1}
+];
+
+const $ = s => document.querySelector(s);
+const log10 = x => Math.log(x)/Math.LN10;
+const round = (x,n=1) => { const f=Math.pow(10,n); return Math.round(x*f)/f; };
+let lastProtocol = null;
+
+// build method + barrier checkboxes
+function chk(id, name, sub){
+  return `<label class="chk"><input type="checkbox" value="${id}">`+
+    `<span><span class="nm">${name}</span><br><span class="sub">${sub}</span></span></label>`;
+}
+$('#methodChecks').innerHTML = METHODS.map(m=>{
+  const tag = m.model==='time'? `D≈${m.D} ${m.unit}` : m.model==='dose'? `${m.perLog} ${m.unit}/log` : `LRV ${m.LRV}`;
+  return chk(m.id, m.name, `${tag} · ${m.sporicidal?'sporicidal':'disinfection'}`);
+}).join('');
+$('#barrierChecks').innerHTML = BARRIERS.map(b=>chk(b.id,b.name,`fail p=${b.p} · cost ${b.cost}`)).join('');
+$('#assumBody').innerHTML = METHODS.map(m=>{
+  const d = m.model==='time'?`${m.D} ${m.unit}/log`:m.model==='dose'?`${m.perLog} ${m.unit}/log`:`${m.LRV} log/pass`;
+  return `<tr><td>${m.name}</td><td>${m.model}</td><td>${d}</td><td>${m.sporicidal?'yes':'no'}</td><td>${IMPACT[m.gentle]}</td></tr>`;
+}).join('');
+
+function getN0(){ return parseFloat($('#bioburden').value); }
+function getTargetLogs(){
+  const t = $('#target').value, N0 = getN0();
+  if(t==='sanitize') return {logs:3, label:'3-log sanitize', salTarget:1e-2, sporicidal:false};
+  if(t==='disinfect') return {logs:6, label:'6-log disinfect', salTarget:1e-3, sporicidal:false};
+  return {logs: log10(N0)+6, label:'sterilize · SAL 10⁻⁶', salTarget:1e-6, sporicidal:true};
+}
+function selected(sel){ return [...document.querySelectorAll(sel+' input:checked')].map(i=>i.value); }
+
+function computeMethod(m, logs){
+  if(m.model==='time'){ const t=m.D*logs; return {headline:`${round(t)} <small>min hold</small>`, detail:`${round(t)} minutes at the method's reference condition (${round(m.D,2)} min per log × ${round(logs,1)} logs).`}; }
+  if(m.model==='dose'){ const dose=m.perLog*logs; return {headline:`${round(dose)} <small>mJ/cm²</small>`, detail:`Deliver ~${round(dose)} mJ/cm² (${m.perLog} mJ/cm² per log × ${round(logs,1)} logs). Time = dose ÷ your lamp's irradiance.`}; }
+  const passes=Math.ceil(logs/m.LRV); return {headline:`${passes} <small>pass${passes>1?'es':''}</small>`, detail:`A validated 0.2 µm filter removes ≥${m.LRV} logs per pass; ${passes} pass(es) clears ${round(logs,1)} logs.`};
+}
+
+function renderLadder(N0, logs){
+  const top = Math.round(log10(N0));
+  const floorExp = Math.round(log10(N0)-logs);
+  let rows='';
+  for(let e=top; e>=floorExp; e--){
+    const cls = e===top?'start':(e===floorExp?'floor':'');
+    const tag = e===top?'N₀ start':(e===floorExp?'sterility floor':'');
+    rows += `<div class="rung ${cls}"><span class="tick"></span><span>10<sup>${e}</sup> CFU ${tag?'· '+tag:''}</span></div>`;
+  }
+  return `<div class="ladder">${rows}</div>`;
+}
+
+function renderReco(){
+  const sub=$('#substrate').value, N0=getN0(), tgt=getTargetLogs();
+  const picked = selected('#methodChecks');
+  const applicable = METHODS.filter(m=>picked.includes(m.id) && m.substrates.includes(sub) && (!tgt.sporicidal || m.sporicidal));
+  const wrongSub = METHODS.filter(m=>picked.includes(m.id) && !m.substrates.includes(sub));
+  if(picked.length===0){ $('#recoOut').innerHTML='<p class="empty">Tick at least one available method in step 02…</p>'; return null; }
+  if(applicable.length===0){
+    let msg = `<p class="empty">None of your ticked methods fit this job.</p>`;
+    if(tgt.sporicidal && wrongSub.length===0) msg += `<p class="hint">Your goal is full sterilization, which needs a <b>sporicidal</b> method. For a heat-sensitive liquid that means 0.2 µm filtration; for surfaces, hypochlorite or hydrogen peroxide.</p>`;
+    else if(wrongSub.length) msg += `<p class="hint">Those methods don't suit a <b>${sub.replace(/_/g,' ')}</b>. Match the method to the substrate, or change the target.</p>`;
+    $('#recoOut').innerHTML = msg; return null;
+  }
+  // most selective sufficient method: gentlest first, then cheapest
+  applicable.sort((a,b)=> b.gentle-a.gentle || a.cost-b.cost);
+  const best = applicable[0];
+  const c = computeMethod(best, tgt.logs);
+  const impactClass = best.gentle>=4?'ok':best.gentle===3?'warn':'bad';
+  const others = applicable.slice(1).map(m=>`<span class="pill ${m.gentle>=4?'ok':'warn'}">${m.name.split('—')[0].trim()}: ${computeMethod(m,tgt.logs).headline.replace(/<[^>]+>/g,'')}</span>`).join('');
+  $('#recoOut').innerHTML = `
+    <div class="reco">
+      <div>
+        <div class="method-name">${best.name}</div>
+        <div class="bignum">${c.headline}</div>
+        <p class="mnote">${c.detail}</p>
+        <p class="mnote"><span class="pill ${best.sporicidal?'ok':'warn'}">${best.sporicidal?'sporicidal':'disinfection only'}</span>
+          <span class="pill ${impactClass}">material impact: ${IMPACT[best.gentle]}</span></p>
+        <p class="mnote">Chosen as the gentlest method that still clears your goal — the selectivity principle in action. ${best.note} <b>Hazard:</b> ${best.hazard}</p>
+        ${others?`<p class="mnote kv" style="margin-top:10px">Alternatives you ticked: ${others}</p>`:''}
+      </div>
+      <div>
+        <p class="kv"><b>${round(tgt.logs,1)}</b> log reductions required &nbsp;·&nbsp; goal: ${tgt.label}</p>
+        ${renderLadder(N0, tgt.logs)}
+        <p class="hint" style="margin-top:8px">Each rung is one decimal kill. Stopping exactly at the floor is the most-functional point that's still "secure enough" — going past it only costs time and material life.</p>
+      </div>
+    </div>`;
+  return {best, compute:c, logs:tgt.logs, impact:IMPACT[best.gentle], tgt};
+}
+
+function renderBarriers(){
+  const avail = BARRIERS.filter(b=>selected('#barrierChecks').includes(b.id));
+  const tgt = getTargetLogs();
+  const out = $('#barrierOut');
+  if(avail.length===0){ out.innerHTML='<p class="empty">Tick the barriers you can apply…</p>'; return null; }
+  // greedy: best -log10(p)/cost first
+  const ranked = [...avail].sort((a,b)=> (-log10(b.p)/b.cost) - (-log10(a.p)/a.cost));
+  let prod=1, chosen=[], spare=[];
+  for(const b of ranked){
+    if(prod<=tgt.salTarget){ spare.push(b); continue; }
+    chosen.push(b); prod*=b.p;
+  }
+  const met = prod<=tgt.salTarget;
+  const stack = chosen.map((b,i)=>`<div class="kv">${i+1}. <b>${b.name}</b> — cuts residual to ${prodAt(chosen,i)}</div>`).join('');
+  const fill = Math.max(2, Math.min(100, (-log10(prod))/(-log10(tgt.salTarget))*100));
+  out.innerHTML = `
+    <div class="barbar"><span style="width:${round(fill)}%"></span></div>
+    <p class="kv" style="margin-top:8px">Residual contamination probability with this stack: <b class="readout" style="color:${met?'var(--teal)':'var(--red)'}">${prod.toExponential(1)}</b>
+      &nbsp;·&nbsp; target ≤ ${tgt.salTarget.toExponential(0)} &nbsp;${met?'<span class="pill ok">target met</span>':'<span class="pill bad">add more barriers</span>'}</p>
+    <div style="margin-top:8px">${stack||'<span class="empty">Your target is already met before adding barriers.</span>'}</div>
+    ${spare.length?`<p class="hint">Skipped (not needed — would add cost without meaningful risk reduction): ${spare.map(b=>b.name).join(', ')}.</p>`:''}`;
+  return {chosen, prod, met};
+}
+function prodAt(arr, idx){ let p=1; for(let i=0;i<=idx;i++) p*=arr[i].p; return p.toExponential(1); }
+
+function generateProtocol(){
+  const reco = renderReco(); const bar = renderBarriers();
+  if(!reco){ $('#protocolOut').innerHTML='<p class="empty">Fix step 02/03 first — no valid method selected.</p>'; return; }
+  const steps = [];
+  steps.push(`Confirm the item is pre-cleaned: visible soil blocks every kill method. Wash and dry first.`);
+  (bar?bar.chosen:[]).forEach(b=> steps.push(`Apply barrier: ${b.name}.`));
+  if(reco.best.model==='time') steps.push(`Run ${reco.best.name}: hold for ${reco.compute.headline.replace(/<[^>]+>/g,'')}.`);
+  else if(reco.best.model==='dose') steps.push(`Run ${reco.best.name}: deliver ${reco.compute.headline.replace(/<[^>]+>/g,'')} across every exposed surface (no shadows).`);
+  else steps.push(`Run ${reco.best.name}: ${reco.compute.headline.replace(/<[^>]+>/g,'')}, verifying filter integrity.`);
+  steps.push(`Confirm the chemical or biological indicator passed. If it did not, repeat the cycle — do not use the item.`);
+  steps.push(`Transfer / store the item without breaking the sterile field.`);
+
+  lastProtocol = {tool:$('#appName').textContent.trim(), generatedAt:new Date().toISOString(),
+    job:{substrate:$('#substrate').value, bioburden:getN0(), goal:reco.tgt.label, requiredLogs:round(reco.logs,1)},
+    method:{name:reco.best.name, dose:reco.compute.headline.replace(/<[^>]+>/g,'').trim(), materialImpact:reco.impact},
+    barriers: bar?bar.chosen.map(b=>b.name):[],
+    residualRisk: bar?bar.prod.toExponential(1):'n/a',
+    steps: steps.map(s=>({step:s, done:false, time:null}))};
+
+  $('#protocolOut').innerHTML = steps.map((s,i)=>`
+    <div class="stepline" data-i="${i}">
+      <input type="checkbox" aria-label="mark step ${i+1} complete">
+      <div class="body"><span class="txt">${s}</span></div>
+      <div class="ts">—</div>
+    </div>`).join('');
+  document.querySelectorAll('#protocolOut .stepline input').forEach(cb=>{
+    cb.addEventListener('change', e=>{
+      const row=e.target.closest('.stepline'), i=+row.dataset.i;
+      if(e.target.checked){ const t=new Date(); row.classList.add('step-done'); row.querySelector('.ts').textContent=t.toLocaleTimeString();
+        lastProtocol.steps[i].done=true; lastProtocol.steps[i].time=t.toISOString(); }
+      else { row.classList.remove('step-done'); row.querySelector('.ts').textContent='—';
+        lastProtocol.steps[i].done=false; lastProtocol.steps[i].time=null; }
+    });
+  });
+}
+
+function download(name, text, type){
+  const blob=new Blob([text],{type}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url);
+}
+$('#exportJson').addEventListener('click',()=>{ if(!lastProtocol){generateProtocol();} download('cycle-log.json', JSON.stringify(lastProtocol,null,2),'application/json'); });
+$('#exportTxt').addEventListener('click',()=>{
+  if(!lastProtocol){generateProtocol();}
+  const p=lastProtocol; let t=`${p.tool} — run sheet\nGenerated ${p.generatedAt}\n\n`;
+  t+=`JOB\n  Substrate: ${p.job.substrate}\n  Bioburden N0: ${p.job.bioburden} CFU\n  Goal: ${p.job.goal} (${p.job.requiredLogs} log reductions)\n\n`;
+  t+=`METHOD\n  ${p.method.name}\n  Dose/time: ${p.method.dose}\n  Material impact: ${p.method.materialImpact}\n\n`;
+  t+=`BARRIER STACK (residual risk ${p.residualRisk})\n  ${p.barriers.length?p.barriers.join('\n  '):'none'}\n\n`;
+  t+=`RUN SHEET\n`; p.steps.forEach((s,i)=> t+=`  [ ] ${i+1}. ${s.step}\n`);
+  t+=`\nVerify every cycle with a chemical or biological indicator.\n`;
+  download('run-sheet.txt', t, 'text/plain');
+});
+$('#genBtn').addEventListener('click', generateProtocol);
+$('#resetBtn').addEventListener('click',()=>{
+  document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);
+  lastProtocol=null; renderReco(); renderBarriers();
+  $('#protocolOut').innerHTML='<p class="empty">Your generated, item-specific protocol appears here.</p>';
+});
+
+['#substrate','#bioburden','#target'].forEach(s=>$(s).addEventListener('change',()=>{renderReco();renderBarriers();}));
+document.querySelectorAll('#methodChecks input').forEach(c=>c.addEventListener('change',renderReco));
+document.querySelectorAll('#barrierChecks input').forEach(c=>c.addEventListener('change',renderBarriers));
+
+$('#foot').textContent = '© 2026 Ideatrino · AsepSys v0.1 · AGPL-3.0, commercial licenses available · runs entirely offline — no data leaves your browser.';
+renderReco(); renderBarriers();
+</script>
+</body>
+</html>
