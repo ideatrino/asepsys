@@ -28,4 +28,3 @@ To keep dual licensing possible, all contributions must be made under a Contribu
 
 ---
 
-*This document describes licensing options; it is not legal advice. For a for-profit, medical-adjacent product, having a lawyer review your licenses and terms of use is worth the cost.*
