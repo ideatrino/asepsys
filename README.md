@@ -16,7 +16,7 @@ No build step. No dependencies. No network. One `.html` file you open in any bro
 1. Download `asepsys.html`.
 2. Double-click to open it in any modern browser.
 
-That's the whole install. (Optional: enable GitHub Pages to host a live demo — see note below.)
+That's the whole install.
 
 ## How it works
 
